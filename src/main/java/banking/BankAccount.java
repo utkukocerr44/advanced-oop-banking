@@ -20,22 +20,37 @@ public final class BankAccount {
     }
 
     public void deposit(BigDecimal amount, LocalDate date) {
-        if (date == null) {
-            throw new InvalidBankingInputException("Deposit date is required.");
-        }
-        if (amount == null || amount.signum() <= 0) {
-            throw new InvalidBankingInputException("Deposit amount must be positive.");
-        }
-
-        BigDecimal depositAmount;
-        try {
-            depositAmount = amount.setScale(2, RoundingMode.UNNECESSARY);
-        } catch (ArithmeticException exception) {
-            throw new InvalidBankingInputException("Deposit amount must be representable to two decimal places.");
-        }
-
+        BigDecimal depositAmount = validateTransaction(amount, date, "Deposit");
         balance = balance.add(depositAmount);
         transactions.add(new Transaction(Transaction.Type.DEPOSIT, depositAmount, date));
+    }
+
+    public void withdraw(BigDecimal amount, LocalDate date) {
+        BigDecimal withdrawalAmount = validateTransaction(amount, date, "Withdrawal");
+        BigDecimal remainingBalance = balance.subtract(withdrawalAmount);
+        BigDecimal minimumBalance = type.minimumBalance();
+        if (remainingBalance.compareTo(minimumBalance) < 0) {
+            throw new MinimumBalanceViolationException(minimumBalance);
+        }
+
+        balance = remainingBalance;
+        transactions.add(new Transaction(Transaction.Type.WITHDRAWAL, withdrawalAmount, date));
+    }
+
+    private static BigDecimal validateTransaction(BigDecimal amount, LocalDate date, String operation) {
+        if (date == null) {
+            throw new InvalidBankingInputException(operation + " date is required.");
+        }
+        if (amount == null || amount.signum() <= 0) {
+            throw new InvalidBankingInputException(operation + " amount must be positive.");
+        }
+
+        try {
+            return amount.setScale(2, RoundingMode.UNNECESSARY);
+        } catch (ArithmeticException exception) {
+            throw new InvalidBankingInputException(
+                    operation + " amount must be representable to two decimal places.");
+        }
     }
 
     public String getNumber() {

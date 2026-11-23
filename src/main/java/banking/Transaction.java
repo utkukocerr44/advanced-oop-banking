@@ -5,7 +5,8 @@ import java.time.LocalDate;
 
 public final class Transaction {
     public enum Type {
-        DEPOSIT
+        DEPOSIT,
+        WITHDRAWAL
     }
 
     private final Type type;
