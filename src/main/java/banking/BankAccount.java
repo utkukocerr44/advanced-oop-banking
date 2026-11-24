@@ -27,14 +27,28 @@ public final class BankAccount {
 
     public void withdraw(BigDecimal amount, LocalDate date) {
         BigDecimal withdrawalAmount = validateTransaction(amount, date, "Withdrawal");
-        BigDecimal remainingBalance = balance.subtract(withdrawalAmount);
+        balance = balanceAfterDebit(withdrawalAmount, "Withdrawal");
+        transactions.add(new Transaction(Transaction.Type.WITHDRAWAL, withdrawalAmount, date));
+    }
+
+    void transferTo(BankAccount recipient, BigDecimal amount, LocalDate date) {
+        BigDecimal transferAmount = validateTransaction(amount, date, "Transfer");
+        BigDecimal senderBalance = balanceAfterDebit(transferAmount, "Transfer");
+        BigDecimal recipientBalance = recipient.balance.add(transferAmount);
+
+        balance = senderBalance;
+        recipient.balance = recipientBalance;
+        transactions.add(new Transaction(Transaction.Type.TRANSFER_OUT, transferAmount, date));
+        recipient.transactions.add(new Transaction(Transaction.Type.TRANSFER_IN, transferAmount, date));
+    }
+
+    private BigDecimal balanceAfterDebit(BigDecimal amount, String operation) {
+        BigDecimal remainingBalance = balance.subtract(amount);
         BigDecimal minimumBalance = type.minimumBalance();
         if (remainingBalance.compareTo(minimumBalance) < 0) {
-            throw new MinimumBalanceViolationException(minimumBalance);
+            throw new MinimumBalanceViolationException(operation, minimumBalance);
         }
-
-        balance = remainingBalance;
-        transactions.add(new Transaction(Transaction.Type.WITHDRAWAL, withdrawalAmount, date));
+        return remainingBalance;
     }
 
     private static BigDecimal validateTransaction(BigDecimal amount, LocalDate date, String operation) {
