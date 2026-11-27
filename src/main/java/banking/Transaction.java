@@ -8,7 +8,8 @@ public final class Transaction {
         DEPOSIT,
         WITHDRAWAL,
         TRANSFER_OUT,
-        TRANSFER_IN
+        TRANSFER_IN,
+        MONTHLY_INTEREST
     }
 
     private final Type type;

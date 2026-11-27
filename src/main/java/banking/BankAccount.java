@@ -3,6 +3,7 @@ package banking;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -12,6 +13,7 @@ public final class BankAccount {
     private final AccountType type;
     private final List<Transaction> transactions = new ArrayList<>();
     private BigDecimal balance = new BigDecimal("0.00");
+    private YearMonth lastInterestMonth;
 
     BankAccount(String number, Customer owner, AccountType type) {
         this.number = number;
@@ -29,6 +31,22 @@ public final class BankAccount {
         BigDecimal withdrawalAmount = validateTransaction(amount, date, "Withdrawal");
         balance = balanceAfterDebit(withdrawalAmount, "Withdrawal");
         transactions.add(new Transaction(Transaction.Type.WITHDRAWAL, withdrawalAmount, date));
+    }
+
+    public void applyMonthlyInterest(LocalDate date) {
+        if (date == null) {
+            throw new InvalidBankingInputException("Interest date is required.");
+        }
+
+        YearMonth month = YearMonth.from(date);
+        if (lastInterestMonth != null && !month.isAfter(lastInterestMonth)) {
+            throw new InvalidInterestPeriodException(month, lastInterestMonth);
+        }
+
+        BigDecimal interest = type.monthlyInterestOn(balance);
+        balance = balance.add(interest);
+        transactions.add(new Transaction(Transaction.Type.MONTHLY_INTEREST, interest, date));
+        lastInterestMonth = month;
     }
 
     void transferTo(BankAccount recipient, BigDecimal amount, LocalDate date) {

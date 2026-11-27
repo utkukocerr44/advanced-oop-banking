@@ -1,12 +1,16 @@
 # Advanced OOP Banking Project
 
-This project models a bank with checking and savings accounts. It supports account opening with unique account numbers, deposits, withdrawals, transfers, and transaction history. JUnit tests exercise these operations.
+This project models a bank with checking and savings accounts. It supports account opening with unique account numbers, deposits, withdrawals, transfers, monthly interest, and transaction history. JUnit tests exercise these operations.
 
 ## Balance rules
 
 Checking accounts must retain a balance of at least 0.00 TRY after a withdrawal or outgoing transfer. Savings accounts must retain at least 500.00 TRY. Both account types open with a zero balance. Deposits and incoming transfers can build the balance.
 
 Call `Bank.transfer(fromAccountNumber, toAccountNumber, amount, date)` to transfer between two accounts at the same bank. A successful transfer records an outgoing entry in the sender's history and an incoming entry in the recipient's history. A rejected transfer leaves both accounts unchanged.
+
+## Monthly interest
+
+Call `BankAccount.applyMonthlyInterest(date)` to credit interest on the current balance at 0.25% for checking accounts or 1.00% for savings accounts. The interest is rounded to the nearest cent, with half cents rounded up. Each application records a transaction, including when the credit rounds to zero. The supplied date must fall in a calendar month later than the last credited month.
 
 ## Running the tests
 
