@@ -36,6 +36,10 @@ public final class Bank {
         sender.transferTo(recipient, amount, date);
     }
 
+    public void freezeAccount(String accountNumber) {
+        requireAccount(accountNumber).freeze();
+    }
+
     private BankAccount requireAccount(String accountNumber) {
         String number = normalizeAccountNumber(accountNumber);
         BankAccount account = accounts.get(number);

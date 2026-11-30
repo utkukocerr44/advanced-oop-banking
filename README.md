@@ -1,6 +1,6 @@
 # Advanced OOP Banking Project
 
-This project models a bank with checking and savings accounts. It supports account opening with unique account numbers, deposits, withdrawals, transfers, monthly interest, and transaction history. JUnit tests exercise these operations.
+This project models a bank with checking and savings accounts. It supports account opening with unique account numbers, deposits, withdrawals, transfers, monthly interest, account freezing, and transaction history. JUnit tests exercise these operations.
 
 ## Balance rules
 
@@ -11,6 +11,10 @@ Call `Bank.transfer(fromAccountNumber, toAccountNumber, amount, date)` to transf
 ## Monthly interest
 
 Call `BankAccount.applyMonthlyInterest(date)` to credit interest on the current balance at 0.25% for checking accounts or 1.00% for savings accounts. The interest is rounded to the nearest cent, with half cents rounded up. Each application records a transaction, including when the credit rounds to zero. The supplied date must fall in a calendar month later than the last credited month.
+
+## Account freezing
+
+Call `Bank.freezeAccount(accountNumber)` to block withdrawals and outgoing transfers from an account. It can still receive deposits, incoming transfers, and monthly interest. Freezing an already frozen account has the same effect as freezing it once.
 
 ## Running the tests
 

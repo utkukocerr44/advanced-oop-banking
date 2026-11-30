@@ -14,6 +14,7 @@ public final class BankAccount {
     private final List<Transaction> transactions = new ArrayList<>();
     private BigDecimal balance = new BigDecimal("0.00");
     private YearMonth lastInterestMonth;
+    private AccountState state = AccountState.ACTIVE;
 
     BankAccount(String number, Customer owner, AccountType type) {
         this.number = number;
@@ -60,7 +61,12 @@ public final class BankAccount {
         recipient.transactions.add(new Transaction(Transaction.Type.TRANSFER_IN, transferAmount, date));
     }
 
+    void freeze() {
+        state = AccountState.FROZEN;
+    }
+
     private BigDecimal balanceAfterDebit(BigDecimal amount, String operation) {
+        state.checkDebitAllowed(number);
         BigDecimal remainingBalance = balance.subtract(amount);
         BigDecimal minimumBalance = type.minimumBalance();
         if (remainingBalance.compareTo(minimumBalance) < 0) {
@@ -99,6 +105,10 @@ public final class BankAccount {
 
     public BigDecimal getBalance() {
         return balance;
+    }
+
+    public boolean isFrozen() {
+        return state == AccountState.FROZEN;
     }
 
     public List<Transaction> getTransactionHistory() {
